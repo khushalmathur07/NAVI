@@ -1,0 +1,22 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Env
+.env
+*.env
+
+# Node (if backend added later)
+node_modules/
+npm-debug.log
+
+# Python (if backend added later)
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/

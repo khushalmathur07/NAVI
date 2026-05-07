@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navi: One Stop Career Guidance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+            colors: {
+              'primary': '#2C3E50', // Dark Blue
+              'secondary': '#964B00', // Brown
+              'accent': '#A0522D', // Sienna/Brown accent
+              'background-light': '#F5F5DC', // Beige
+              'background-dark': '#EAE0C8', // Slightly darker beige
+              'highlight': '#BDB76B', // Khaki/Yellowish brown
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #F5F5DC;
+      }
+      .page-section {
+        display: none;
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      .page-section.active {
+        display: block;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .chat-message {
+        padding: 12px 16px;
+        border-radius: 20px;
+        max-width: 80%;
+        margin-bottom: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      }
+      .chat-user {
+        background-color: #A0522D;
+        color: white;
+        margin-left: auto;
+      }
+      .chat-bot {
+        background-color: #EAE0C8;
+        color: #2C3E50;
+        margin-right: auto;
+      }
+      .hero {
+        background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://placehold.co/1920x1080/2C3E50/A0522D?text=Navi+Career+Guidance') no-repeat center center;
+        background-size: cover;
+        height: 100vh;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+      }
+
+      /* Floating Chatbot styles */
+      .chatbot-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 1000;
+      }
+      .chatbot-icon {
+        width: 60px;
+        height: 60px;
+        background-color: #A0522D;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        transition: transform 0.2s ease-in-out;
+      }
+      .chatbot-icon:hover {
+        transform: scale(1.1);
+      }
+      .chatbot-window {
+        display: none;
+        width: 350px;
+        height: 500px;
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        flex-direction: column;
+        overflow: hidden;
+        transform-origin: bottom right;
+        transition: all 0.3s ease-in-out;
+      }
+      .chatbot-window.active {
+        display: flex;
+        transform: scale(1);
+      }
+      .chatbot-window-header {
+        background-color: #2C3E50;
+        color: white;
+        padding: 16px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .close-btn {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+      }
+    </style>
+</head>
+<body class="text-primary min-h-screen flex flex-col">
+    <!-- Header & Navigation -->
+    <header class="bg-primary text-white shadow-lg sticky top-0 z-50">
+        <nav class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="text-4xl font-bold text-accent">N</div>
+                <h1 class="text-2xl font-bold">avi</h1>
+            </div>
+            <div class="space-x-2 md:space-x-4">
+                <button id="nav-home" class="nav-button hover:bg-secondary px-3 py-2 md:px-4 md:py-2 rounded-lg transition-colors duration-200 font-medium">Home</button>
+                <button id="nav-quiz" class="nav-button hover:bg-secondary px-3 py-2 md:px-4 md:py-2 rounded-lg transition-colors duration-200 font-medium">Aptitude Quiz</button>
+                <button id="nav-colleges" class="nav-button hover:bg-secondary px-3 py-2 md:px-4 md:py-2 rounded-lg transition-colors duration-200 font-medium">Colleges</button>
+                <button id="nav-mentors" class="nav-button hover:bg-secondary px-3 py-2 md:px-4 md:py-2 rounded-lg transition-colors duration-200 font-medium">Mentors</button>
+                <button id="nav-exams" class="nav-button hover:bg-secondary px-3 py-2 md:px-4 md:py-2 rounded-lg transition-colors duration-200 font-medium">Exams</button>
+                <button id="nav-dashboard" class="nav-button hover:bg-secondary px-3 py-2 md:px-4 md:py-2 rounded-lg transition-colors duration-200 font-medium hidden">Dashboard</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto p-4 md:p-8 flex flex-col items-center">
+        
+        <!-- Home Section -->
+        <section id="home-section" class="page-section w-full max-w-4xl p-0 bg-white rounded-xl shadow-2xl overflow-hidden active">
+             <div class="hero">
+                <h2 class="text-6xl md:text-8xl font-bold mb-4">Navi</h2>
+                <p class="text-xl md:text-2xl font-semibold mb-6">Your One Stop Career Guidance Website</p>
+                <button id="start-journey-button" class="bg-accent text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">Start Your Journey Now</button>
+            </div>
+            <div class="p-6">
+                <div class="grid md:grid-cols-2 gap-6 mt-8">
+                    <div class="p-6 bg-background-dark rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Discover Your Strengths</h3>
+                        <p class="text-gray-600">Take our short, interactive quizzes to assess your personal interests, strengths, and personality traits. Based on your results, we'll suggest suitable subject streams (Arts, Science, Commerce, Vocational) and degree courses, helping you compare career paths based on different combinations.</p>
+                    </div>
+                    <div class="p-6 bg-background-dark rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Explore College Options</h3>
+                        <p class="text-gray-600">Browse a location-based directory of nearby government colleges. Find detailed information on available degree programs, eligibility criteria, cut-offs, and facilities like hostels, labs, and internet access.</p>
+                    </div>
+                    <div class="p-6 bg-background-dark rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Course-to-Career Path Mapping</h3>
+                        <p class="text-gray-600">Explore detailed visual charts that map specific degrees (B.A., B.Sc., B.Com., etc.) to a range of career opportunities. See what industries or sectors each course leads to, and discover relevant government exams, private jobs, entrepreneurial avenues, or higher education options available after each stream.</p>
+                    </div>
+                     <div class="p-6 bg-background-dark rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300">
+                        <h3 class="text-2xl font-semibold mb-2 text-accent">Timeline Tracker</h3>
+                        <p class="text-gray-600">Stay organized with our proactive notification system for critical dates. Receive alerts for admission deadlines, scholarship application windows, college entrance tests, and counseling schedules to ensure you never miss an important opportunity.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Qualification Section -->
+        <section id="qualification-section" class="page-section w-full max-w-4xl p-6 bg-white rounded-xl shadow-2xl text-center">
+            <h2 class="text-3xl font-bold mb-4 text-primary">What class have you passed?</h2>
+            <p class="text-lg text-gray-600 mb-6">This will help us personalize your guidance path.</p>
+            <div class="flex flex-col md:flex-row justify-center gap-4">
+                <button id="class-10-btn" class="bg-secondary text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">Class 10th Pass</button>
+                <button id="class-12-btn" class="bg-secondary text-white font-bold py-3 px-8 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">Class 12th Pass</button>
+            </div>
+        </section>
+
+        <!-- Class 12 Options Hub -->
+        <section id="class-12-options-section" class="page-section w-full max-w-4xl p-6 bg-white rounded-xl shadow-2xl text-center">
+            <h2 class="text-3xl font-bold mb-4 text-primary">Your Next Steps After Class 12</h2>
+            <p class="text-lg text-gray-600 mb-8">Choose a path below to explore your career options after high school.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <button class="bg-background-dark p-6 rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300 nav-button" data-target="degrees-section">
+                    <h3 class="text-xl font-semibold text-accent mb-2">Explore Degrees</h3>
+                    <p class="text-gray-600 text-sm">Find detailed information on various degree programs and their career paths.</p>
+                </button>
+                <button class="bg-background-dark p-6 rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300 nav-button" data-target="class12-quiz-section">
+                    <h3 class="text-xl font-semibold text-accent mb-2">Course Match Quiz</h3>
+                    <p class="text-gray-600 text-sm">Take a short quiz to find out which degree program suits you best.</p>
+                </button>
+                <button class="bg-background-dark p-6 rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300 nav-button" data-target="colleges-section">
+                    <h3 class="text-xl font-semibold text-accent mb-2">Find Colleges</h3>
+                    <p class="text-gray-600 text-sm">Browse a location-based directory of nearby government colleges.</p>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <button class="bg-background-dark p-6 rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300 nav-button" data-target="exams-section">
+                    <h3 class="text-xl font-semibold text-accent mb-2">Check Exam Dates</h3>
+                    <p class="text-gray-600 text-sm">Stay up-to-date with admission deadlines and scholarship applications.</p>
+                </button>
+                <button class="bg-background-dark p-6 rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300 nav-button" data-target="mentors-section">
+                    <h3 class="text-xl font-semibold text-accent mb-2">Connect with Mentors</h3>
+                    <p class="text-gray-600 text-sm">Get personalized advice from professionals in your field of interest.</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Student Dashboard -->
+        <section id="dashboard-section" class="page-section w-full max-w-4xl p-6 bg-white rounded-xl shadow-2xl">
+            <h2 class="text-3xl font-bold mb-4 text-center text-primary">Student Dashboard</h2>
+            <div id="dashboard-content" class="text-center">
+                <p id="auth-status" class="text-lg text-gray-700">Loading user data...</p>
+                <p id="user-id-display" class="mt-4 text-sm text-gray-500 hidden"></p>
+            </div>
+        </section>
+
+        <!-- Quiz Section (for Class 10th) -->
+        <section id="quiz-section" class="page-section w-full max-w-4xl p-6 bg-white rounded-xl shadow-2xl">
+            <h2 class="text-3xl font-bold mb-4 text-center">Aptitude Quiz</h2>
+            <div id="quiz-container">
+                <!-- Questions will be dynamically injected here -->
+            </div>
+            <div id="quiz-results" class="hidden">
+                <h3 class="text-2xl font-semibold mb-4 text-center text-accent">Your Personalized Results</h3>
+                <div id="results-content" class="text-lg text-gray-600"></div>
+                <div class="mt-6 text-center">
+                    <button id="retake-quiz-button" class="bg-primary text-white font-bold py-2 px-6 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">Retake Quiz</button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- New Quiz Section (for Class 12th) -->
+        <section id="class12-quiz-section" class="page-section w-full max-w-4xl p-6 bg-white rounded-xl shadow-2xl">
+            <h2 class="text-3xl font-bold mb-4 text-center">Find Your Degree Path Quiz</h2>
+            <div id="class12-quiz-container">
+                <!-- Questions will be dynamically injected here -->
+            </div>
+            <div id="class12-quiz-results" class="hidden">
+                <h3 class="text-2xl font-semibold mb-4 text-center text-accent">Your Personalized Course Recommendation</h3>
+                <div id="class12-results-content" class="text-lg text-gray-600"></div>
+                <div class="mt-6 text-center">
+                    <button id="retake-class12-quiz-button" class="bg-primary text-white font-bold py-2 px-6 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">Retake Quiz</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Colleges Section -->
+        <section id="colleges-section" class="page-section w-full max-w-4xl p-6 bg-white rounded-xl shadow-2xl">
+            <h2 class="text-3xl font-bold mb-4 text-center">Nearby Government Colleges</h2>
+            <p class="text-lg text-center mb-6 text-gray-600">Explore a curated directory of local government colleges, complete with detailed information on programs, facilities, and eligibility criteria.</p>
+            <div id="college-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- College cards will be dynamically injected here -->
+            </div>
+        </section>
+
+        <!-- Degrees Section -->
+        <section id="degrees-section" class="page-section w-full max-w-4xl p-6 bg-white rounded-xl shadow-2xl">
+            <h2 class="text-3xl font-bold mb-4 text-center">Explore Degree Programs & Career Paths</h2>
+            <p class="text-lg text-center mb-6 text-gray-600">Discover various degree programs and the career opportunities they unlock.</p>
+            <div id="degrees-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Degree cards will be dynamically injected here -->
+            </div>
+        </section>
+
+        <!-- Mentors Section -->
+        <section id="mentors-section" class="page-section w-full max-w-4xl p-6 bg-white rounded-xl shadow-2xl">
+            <h2 class="text-3xl font-bold mb-4 text-center">Connect with Mentors</h2>
+            <p class="text-lg text-center mb-6 text-gray-600">Get personalized guidance from experienced professionals in your field of interest.</p>
+            <div id="mentor-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Mentor cards will be dynamically injected here -->
+            </div>
+        </section>
+
+        <!-- Scholarships & Exams Section -->
+        <section id="exams-section" class="page-section w-full max-w-4xl p-6 bg-white rounded-xl shadow-2xl">
+            <h2 class="text-3xl font-bold mb-4 text-center">Scholarship & Exam Dates</h2>
+            <p class="text-lg text-center mb-6 text-gray-600">Stay up-to-date with key dates for major competitive and scholarship exams, and track your admission schedules with our timeline tracker.</p>
+            <div id="exams-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Exam cards will be dynamically injected here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Chatbot -->
+    <div class="chatbot-container">
+      <div id="chatbot-icon" class="chatbot-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-12 h-12">
+            <path fill-rule="evenodd" d="M4.848 2.771A.75.75 0 0 1 5.394 3H18.606c.294 0 .543.19.645.473l1.875 5.25a.75.75 0 0 1-.543.994l-11.528 3.843a1.5 1.5 0 0 0-1.002 1.129v3.318a3 3 0 0 1-2.492 2.973.75.75 0 0 1-.371-.721V6.941c0-.293.17-.566.43-.695L4.848 2.771ZM19.5 9.75c0 .36-.26.69-.645.75L6.677 14.12a.75.75 0 0 0-.527.872.75.75 0 0 1-.951.688l-1.99-3.45a.75.75 0 0 0-1.026-.264L1.75 14.25l-.25-1a.75.75 0 0 0-.825-.694L.94 13.5l.38.38c.143.142.34.22.544.22h.084a.75.75 0 0 1 .75.75v3.318c0 1.258.81 2.45 1.956 2.802.441.134.821.365 1.137.66.368.34.593.814.619 1.328a.75.75 0 0 0 .597.74l3.125.625a.75.75 0 0 0 .708-.456l1.206-2.904a.75.75 0 0 1 1.055-.382l2.365 1.419a.75.75 0 0 0 .907-1.298l-.946-.682c-.29-.208-.475-.544-.475-.913v-3.839a.75.75 0 0 1 .632-.741l2.428-.486a.75.75 0 0 0 .645-.75Zm-.405-5.908-1.554-.518a.75.75 0 0 1-.137-1.442l1.65-.412a.75.75 0 0 1 .536.216l2.31 2.31a.75.75 0 0 1-.611 1.282l-1.517-.38Z" clip-rule="evenodd" />
+          </svg>
+      </div>
+      <div id="chatbot-window" class="chatbot-window">
+        <div class="chatbot-window-header">
+            Navi AI Chatbot
+            <button id="chatbot-close-btn" class="close-btn">&times;</button>
+        </div>
+        <div id="chat-window" class="flex-grow overflow-y-auto p-4 bg-background-dark rounded-b-xl shadow-inner flex flex-col space-y-2">
+            <div class="chat-message chat-bot">Hello! I am Navi. Ask me anything about courses, careers, or colleges to get started!</div>
+        </div>
+        <div class="flex p-2">
+            <input type="text" id="chat-input" class="flex-grow p-3 rounded-l-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-accent" placeholder="Type your message here...">
+            <button id="chat-send" class="bg-accent text-white font-bold py-3 px-6 rounded-r-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white text-center py-4 mt-auto">
+        <p>&copy; 2024 Navi. All rights reserved.</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            // --- UI and Data Logic ---
+            const navButtons = document.querySelectorAll('.nav-button');
+            const sections = document.querySelectorAll('.page-section');
+            const startJourneyButton = document.getElementById('start-journey-button');
+            const class10Btn = document.getElementById('class-10-btn');
+            const class12Btn = document.getElementById('class-12-btn');
+            const retakeQuizButton = document.getElementById('retake-quiz-button');
+            const retakeClass12QuizButton = document.getElementById('retake-class12-quiz-button');
+            const quizContainer = document.getElementById('quiz-container');
+            const quizResults = document.getElementById('quiz-results');
+            const resultsContent = document.getElementById('results-content');
+            const class12QuizContainer = document.getElementById('class12-quiz-container');
+            const class12QuizResults = document.getElementById('class12-quiz-results');
+            const class12ResultsContent = document.getElementById('class12-results-content');
+            const collegeList = document.getElementById('college-list');
+            const degreesList = document.getElementById('degrees-list');
+            const mentorList = document.getElementById('mentor-list');
+            const examsList = document.getElementById('exams-list');
+
+            // New chatbot elements
+            const chatbotIcon = document.getElementById('chatbot-icon');
+            const chatbotWindow = document.getElementById('chatbot-window');
+            const chatbotCloseBtn = document.getElementById('chatbot-close-btn');
+            const chatWindow = document.getElementById('chat-window');
+            const chatInput = document.getElementById('chat-input');
+            const chatSendButton = document.getElementById('chat-send');
+
+
+            let currentQuizQuestion = 0;
+            let quizScore = { arts: 0, science: 0, commerce: 0 };
+            let currentClass12QuizQuestion = 0;
+            let class12QuizScore = { engineering: 0, medical: 0, commerce: 0, arts: 0, law: 0 };
+            
+            // Initial view: Ensure only the home section is visible
+            showSection('home-section');
+
+            // --- Firebase Setup ---
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+            const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+            const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+            if (Object.keys(firebaseConfig).length > 0) {
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                const navDashboard = document.getElementById('nav-dashboard');
+                const authStatus = document.getElementById('auth-status');
+                const userIdDisplay = document.getElementById('user-id-display');
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        authStatus.textContent = 'Signed in successfully.';
+                        const userId = user.uid;
+                        userIdDisplay.textContent = `User ID: ${userId}`;
+                        userIdDisplay.classList.remove('hidden');
+                        navDashboard.classList.remove('hidden');
+                    } else {
+                        authStatus.textContent = 'Not signed in.';
+                        userIdDisplay.classList.add('hidden');
+                        navDashboard.classList.add('hidden');
+                    }
+                });
+
+                if (initialAuthToken) {
+                    try {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } catch (error) {
+                        console.error('Custom token sign-in failed:', error);
+                        await signInAnonymously(auth);
+                    }
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } else {
+                console.log("Firebase config not available. Running in local mode.");
+                const navDashboard = document.getElementById('nav-dashboard');
+                navDashboard.classList.add('hidden');
+            }
+
+            // Data
+            const quizQuestions = [
+                {
+                    question: "Which of these activities do you find most interesting?",
+                    options: [
+                        { text: "Solving puzzles and complex problems", score: { science: 2, commerce: 1 } },
+                        { text: "Reading stories and writing creatively", score: { arts: 2 } },
+                        { text: "Working with numbers and managing money", score: { commerce: 2, science: 1 } },
+                        { text: "Understanding how things are built and function", score: { science: 2 } }
+                    ]
+                },
+                {
+                    question: "What is your favorite subject in school?",
+                    options: [
+                        { text: "Mathematics or Physics", score: { science: 2, commerce: 1 } },
+                        { text: "History or Literature", score: { arts: 2 } },
+                        { text: "Economics or Accountancy", score: { commerce: 2, arts: 1 } },
+                        { text: "Biology or Chemistry", score: { science: 2 } }
+                    ]
+                },
+                {
+                    question: "How do you prefer to spend your free time?",
+                    options: [
+                        { text: "Building models or tinkering with gadgets", score: { science: 2 } },
+                        { text: "Debating current events or social issues", score: { arts: 2, commerce: 1 } },
+                        { text: "Planning events or organizing a budget", score: { commerce: 2 } },
+                        { text: "Learning about nature or the human body", score: { science: 2 } }
+                    ]
+                },
+                {
+                    question: "Which career sounds most appealing to you?",
+                    options: [
+                        { text: "Scientist or Engineer", score: { science: 2 } },
+                        { text: "Journalist or Social Worker", score: { arts: 2 } },
+                        { text: "Accountant or Business Manager", score: { commerce: 2 } },
+                        { text: "Doctor or Researcher", score: { science: 2 } }
+                    ]
+                },
+                {
+                    question: "When faced with a new challenge, you tend to:",
+                    options: [
+                        { text: "Analyze all the facts and data first", score: { science: 2, commerce: 1 } },
+                        { text: "Use your creativity to find a unique solution", score: { arts: 2 } },
+                        { text: "Break it down into manageable steps", score: { commerce: 2 } },
+                        { text: "Think about the impact it will have on people", score: { arts: 2 } }
+                    ]
+                },
+                {
+                    question: "You enjoy classes that involve:",
+                    options: [
+                        { text: "Creative projects and presentations", score: { arts: 2 } },
+                        { text: "Experiments and lab work", score: { science: 2 } },
+                        { text: "Case studies and financial analysis", score: { commerce: 2 } },
+                        { text: "In-depth research and theory", score: { science: 1, arts: 1, commerce: 1 } }
+                    ]
+                },
+                {
+                    question: "What kind of books or articles do you like to read?",
+                    options: [
+                        { text: "Science fiction or non-fiction on technology", score: { science: 2 } },
+                        { text: "Historical novels or biographies", score: { arts: 2 } },
+                        { text: "Articles on the stock market or business trends", score: { commerce: 2 } },
+                        { text: "Psychology or social sciences", score: { arts: 2 } }
+                    ]
+                },
+                {
+                    question: "Which of these skills would you most like to develop?",
+                    options: [
+                        { text: "Public speaking and communication", score: { arts: 2 } },
+                        { text: "Coding and data analysis", score: { science: 2, commerce: 1 } },
+                        { text: "Negotiation and leadership", score: { commerce: 2 } },
+                        { text: "Critical thinking and problem-solving", score: { science: 2 } }
+                    ]
+                },
+                {
+                    question: "You are most motivated by:",
+                    options: [
+                        { text: "The chance to discover something new", score: { science: 2 } },
+                        { text: "Creating a positive impact on society", score: { arts: 2 } },
+                        { text: "Financial success and stability", score: { commerce: 2 } },
+                        { text: "Solving real-world, complex problems", score: { science: 1, commerce: 1 } }
+                    ]
+                },
+                {
+                    question: "What extracurricular activity do you find most appealing?",
+                    options: [
+                        { text: "Science club or robotics team", score: { science: 2 } },
+                        { text: "Debate team or drama club", score: { arts: 2 } },
+                        { text: "Junior achievement or business club", score: { commerce: 2 } },
+                        { text: "Volunteering or community service", score: { arts: 2 } }
+                    ]
+                }
+            ];
+
+            const class12QuizQuestions = [
+                {
+                    question: "Do you enjoy subjects like Physics and Mathematics and solving complex problems?",
+                    options: [
+                        { text: "Yes, I love technical challenges.", score: { engineering: 2 } },
+                        { text: "I prefer working with people and ideas.", score: { arts: 1, law: 1 } },
+                        { text: "I prefer working with financial data.", score: { commerce: 1 } },
+                        { text: "I prefer hands-on, practical subjects.", score: { medical: 1 } }
+                    ]
+                },
+                {
+                    question: "Are you interested in the human body, diseases, and health science?",
+                    options: [
+                        { text: "Yes, I am passionate about biology and healthcare.", score: { medical: 2 } },
+                        { text: "No, I am more interested in business.", score: { commerce: 1 } },
+                        { text: "I am more interested in physical sciences and technology.", score: { engineering: 1 } },
+                        { text: "I am more interested in social or creative fields.", score: { arts: 1 } }
+                    ]
+                },
+                {
+                    question: "Do you enjoy debating, reading, and understanding society and culture?",
+                    options: [
+                        { text: "Yes, I love to analyze and write about society.", score: { arts: 2 } },
+                        { text: "I am more of a numbers and data person.", score: { commerce: 1, engineering: 1 } },
+                        { text: "I am more interested in science.", score: { medical: 1 } },
+                        { text: "I'm interested in justice and legal frameworks.", score: { law: 2 } }
+                    ]
+                },
+                {
+                    question: "Are you skilled at managing finances, organizing events, and leading a team?",
+                    options: [
+                        { text: "Yes, I am good with leadership and numbers.", score: { commerce: 2 } },
+                        { text: "I prefer to invent things and solve technical issues.", score: { engineering: 1 } },
+                        { text: "I prefer to help people through healthcare.", score: { medical: 1 } },
+                        { text: "I'm more of a creative and philosophical person.", score: { arts: 1 } }
+                    ]
+                },
+                {
+                    question: "Are you interested in legal rights, justice, and public policy?",
+                    options: [
+                        { text: "Yes, I want to pursue a career in law.", score: { law: 2 } },
+                        { text: "No, I prefer science and research.", score: { engineering: 1, medical: 1 } },
+                        { text: "No, I am more interested in business and economics.", score: { commerce: 1 } },
+                        { text: "I am more interested in media and journalism.", score: { arts: 1 } }
+                    ]
+                }
+            ];
+            
+            const degreesData = [
+                {
+                    name: "B.Tech. (Bachelor of Technology)",
+                    stream: "Science",
+                    description: "A professional engineering degree focused on practical application of scientific and mathematical principles.",
+                    specializations: ["Computer Science", "Mechanical", "Electrical", "Civil"],
+                    careers: ["Software Engineer", "Data Scientist", "Mechanical Engineer", "Project Manager"]
+                },
+                {
+                    name: "M.B.B.S. (Bachelor of Medicine and Bachelor of Surgery)",
+                    stream: "Medical",
+                    description: "A professional degree required to become a doctor. It focuses on human anatomy, diseases, and treatment.",
+                    specializations: ["Surgery", "Cardiology", "Neurology", "Pediatrics"],
+                    careers: ["Doctor", "Surgeon", "Medical Researcher", "Public Health Specialist"]
+                },
+                {
+                    name: "B.Com. (Bachelor of Commerce)",
+                    stream: "Commerce",
+                    description: "A foundation course in business, accounting, and finance. It provides skills for the corporate world.",
+                    specializations: ["Accounting", "Finance", "Banking", "Taxation"],
+                    careers: ["Accountant", "Financial Analyst", "Auditor", "Marketing Manager"]
+                },
+                {
+                    name: "B.A. (Bachelor of Arts)",
+                    stream: "Arts",
+                    description: "A versatile degree covering a wide range of subjects in humanities and social sciences.",
+                    specializations: ["English Literature", "History", "Sociology", "Political Science"],
+                    careers: ["Journalist", "Lawyer", "Social Worker", "Teacher", "Civil Servant"]
+                },
+                {
+                    name: "B.A. L.L.B. (Bachelor of Arts and Bachelor of Laws)",
+                    stream: "Law",
+                    description: "An integrated degree combining arts subjects with legal studies, leading to a career in law.",
+                    specializations: ["Criminal Law", "Corporate Law", "International Law"],
+                    careers: ["Lawyer", "Legal Advisor", "Judge", "Public Prosecutor"]
+                }
+            ];
+
+            const collegesData = [
+                {
+                    name: "Government Arts & Science College, Ahmedabad",
+                    location: "Ellisbridge, Ahmedabad",
+                    courses: ["B.A. (English)", "B.Sc. (Physics)", "B.Com."],
+                    facilities: ["Library", "Labs", "Hostel"],
+                    cutoff: "65%"
+                },
+                {
+                    name: "Gujarat Arts & Science College, Ahmedabad",
+                    location: "Vastrapur, Ahmedabad",
+                    courses: ["B.A. (Sociology)", "B.Sc. (Chemistry)", "B.Com. (Taxation)"],
+                    facilities: ["Wi-Fi", "Labs", "Library"],
+                    cutoff: "70%"
+                },
+                {
+                    name: "S.L.U. Arts and Commerce College, Ahmedabad",
+                    location: "Navrangpura, Ahmedabad",
+                    courses: ["B.Com.", "B.A. (Economics)", "B.Sc. (Botany)"],
+                    facilities: ["Hostel", "Library"],
+                    cutoff: "60%"
+                },
+                {
+                    name: "H.A. College of Commerce, Ahmedabad",
+                    location: "Law Garden, Ahmedabad",
+                    courses: ["B.Com.", "BBA", "B.A. (Economics)"],
+                    facilities: ["Labs", "Library", "Hostel"],
+                    cutoff: "75%"
+                }
+            ];
+
+            const mentorsData = [
+                {
+                    name: "Rajesh Kumar",
+                    field: "Engineering & Technology",
+                    bio: "Software Engineer with 10 years of experience. Specializes in guiding students on a career in IT.",
+                    contact: "rajesh.k@navi.in"
+                },
+                {
+                    name: "Priya Sharma",
+                    field: "Arts & Humanities",
+                    bio: "Journalist and author with a passion for creative fields. Offers advice on communication and liberal arts.",
+                    contact: "priya.s@navi.in"
+                },
+                {
+                    name: "Anil Patel",
+                    field: "Finance & Commerce",
+                    bio: "Chartered Accountant with 15 years in financial consulting. Mentors students on business and accounting.",
+                    contact: "anil.p@navi.in"
+                },
+                {
+                    name: "Dr. Sunita Rao",
+                    field: "Medicine & Health",
+                    bio: "Physician and career counselor. Guides aspiring doctors and medical researchers on their educational path.",
+                    contact: "sunita.r@navi.in"
+                }
+            ];
+
+            const examsData = [
+                {
+                    name: "JEE Main",
+                    field: "Engineering",
+                    registration: "January 20 - February 20",
+                    date: "April 1 - April 15",
+                    link: "https://jeemain.nta.ac.in/"
+                },
+                {
+                    name: "NEET UG",
+                    field: "Medical",
+                    registration: "March 5 - April 10",
+                    date: "May 5",
+                    link: "https://neet.nta.nic.in/"
+                },
+                {
+                    name: "CAT",
+                    field: "Management",
+                    registration: "August 1 - September 20",
+                    date: "November 24",
+                    link: "https://iimcat.ac.in/"
+                },
+                {
+                    name: "UPSC Civil Services",
+                    field: "Civil Services",
+                    registration: "February 14 - March 5",
+                    date: "May 26",
+                    link: "https://www.upsc.gov.in/"
+                },
+                {
+                    name: "CLAT",
+                    field: "Law",
+                    registration: "July 1 - November 3",
+                    date: "December 3",
+                    link: "https://consortiumofnlus.ac.in/"
+                },
+                {
+                    name: "NIFT",
+                    field: "Fashion & Design",
+                    registration: "December 5 - January 3",
+                    date: "February 5",
+                    link: "https://nift.ac.in/"
+                }
+            ];
+
+            // Functions
+            function showSection(sectionId) {
+                sections.forEach(section => section.classList.remove('active'));
+                const targetSection = document.getElementById(sectionId);
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                }
+            }
+
+            // Quiz functions for Class 10th
+            function renderQuiz() {
+                quizContainer.innerHTML = '';
+                quizResults.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+
+                const questionData = quizQuestions[currentQuizQuestion];
+                if (!questionData) {
+                    showResults();
+                    return;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-background-dark p-6 rounded-xl shadow-md mb-6';
+                card.innerHTML = `<p class="text-xl font-medium mb-4">${currentQuizQuestion + 1}. ${questionData.question}</p>`;
+
+                questionData.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'w-full text-left bg-white text-primary py-3 px-4 rounded-lg mb-2 shadow-sm hover:bg-secondary hover:text-white transition-all duration-200 transform hover:scale-105';
+                    button.textContent = option.text;
+                    button.addEventListener('click', () => {
+                        scoreAnswer(option.score);
+                        currentQuizQuestion++;
+                        renderQuiz();
+                    });
+                    card.appendChild(button);
+                });
+
+                quizContainer.appendChild(card);
+            }
+            function scoreAnswer(scores) {
+                for (const stream in scores) {
+                    if (quizScore[stream] !== undefined) {
+                      quizScore[stream] += scores[stream];
+                    }
+                }
+            }
+            function showResults() {
+                quizContainer.classList.add('hidden');
+                quizResults.classList.remove('hidden');
+
+                let maxScore = 0;
+                let recommendedStream = 'Undetermined';
+                for (const stream in quizScore) {
+                    if (quizScore[stream] > maxScore) {
+                        maxScore = quizScore[stream];
+                        recommendedStream = stream;
+                    }
+                }
+
+                let resultText = '';
+                let detailsText = '';
+
+                switch (recommendedStream) {
+                    case 'arts':
+                        resultText = "Based on your responses, you show a strong aptitude for the Arts stream.";
+                        detailsText = "This stream is great for those who are creative, communicative, and interested in social sciences, humanities, and languages. Courses like B.A. in English, Sociology, or Political Science could be a great fit for you. These degrees can lead to careers in journalism, law, teaching, social work, or civil services.";
+                        break;
+                    case 'science':
+                        resultText = "Your results suggest a strong fit for the Science stream.";
+                        detailsText = "The Science stream is ideal for problem-solvers who are curious about how the world works. Degrees like B.Sc. in Physics, Chemistry, Biology, or Computer Science can lead to careers in engineering, medicine, research, data analysis, and technology.";
+                        break;
+                    case 'commerce':
+                        resultText = "You appear to have a natural talent for the Commerce stream.";
+                        detailsText = "Commerce is perfect for students with an interest in numbers, business, and economics. Degrees like B.Com. or BBA can open doors to careers in finance, accounting, banking, marketing, and business management.";
+                        break;
+                    default:
+                        resultText = "We couldn't determine a clear preference. Try to retake the quiz to get a better recommendation.";
+                        detailsText = "Please try again to get a better recommendation.";
+                }
+
+                resultsContent.innerHTML = `
+                    <p class="text-lg mb-4 font-bold text-primary">${resultText}</p>
+                    <p class="text-lg">${detailsText}</p>
+                `;
+            }
+
+            // New Quiz functions for Class 12th
+            function renderClass12Quiz() {
+                class12QuizContainer.innerHTML = '';
+                class12QuizResults.classList.add('hidden');
+                class12QuizContainer.classList.remove('hidden');
+
+                const questionData = class12QuizQuestions[currentClass12QuizQuestion];
+                if (!questionData) {
+                    showClass12Results();
+                    return;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-background-dark p-6 rounded-xl shadow-md mb-6';
+                card.innerHTML = `<p class="text-xl font-medium mb-4">${currentClass12QuizQuestion + 1}. ${questionData.question}</p>`;
+
+                questionData.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'w-full text-left bg-white text-primary py-3 px-4 rounded-lg mb-2 shadow-sm hover:bg-secondary hover:text-white transition-all duration-200 transform hover:scale-105';
+                    button.textContent = option.text;
+                    button.addEventListener('click', () => {
+                        scoreClass12Answer(option.score);
+                        currentClass12QuizQuestion++;
+                        renderClass12Quiz();
+                    });
+                    card.appendChild(button);
+                });
+
+                class12QuizContainer.appendChild(card);
+            }
+            function scoreClass12Answer(scores) {
+                for (const field in scores) {
+                    if (class12QuizScore[field] !== undefined) {
+                      class12QuizScore[field] += scores[field];
+                    }
+                }
+            }
+            function showClass12Results() {
+                class12QuizContainer.classList.add('hidden');
+                class12QuizResults.classList.remove('hidden');
+
+                let maxScore = 0;
+                let recommendedDegree = 'Undetermined';
+                for (const degree in class12QuizScore) {
+                    if (class12QuizScore[degree] > maxScore) {
+                        maxScore = class12QuizScore[degree];
+                        recommendedDegree = degree;
+                    }
+                }
+                
+                let resultText = '';
+                let detailsText = '';
+
+                switch (recommendedDegree) {
+                    case 'engineering':
+                        resultText = "Based on your responses, you show a strong aptitude for Engineering.";
+                        detailsText = "A B.Tech. degree would be a great fit for you. Consider specializations like Computer Science, Mechanical, or Electrical engineering. This path leads to high-demand careers in technology and industry.";
+                        break;
+                    case 'medical':
+                        resultText = "Your results suggest a strong fit for a career in Medicine.";
+                        detailsText = "The M.B.B.S. degree is the primary path to becoming a doctor. This field is for those passionate about life sciences and helping people. Other options include pharmacy or nursing.";
+                        break;
+                    case 'commerce':
+                        resultText = "You appear to have a natural talent for Commerce and Business.";
+                        detailsText = "A B.Com. or B.B.A. degree is ideal. You can specialize in areas like accounting, finance, or marketing, opening doors to careers in the corporate world, banking, and entrepreneurship.";
+                        break;
+                    case 'arts':
+                        resultText = "You show a strong inclination towards Arts and Humanities.";
+                        detailsText = "A B.A. degree is a versatile choice. You can major in subjects like English, History, or Political Science. This path can lead to careers in journalism, civil services, teaching, or social work.";
+                        break;
+                    case 'law':
+                        resultText = "Your responses suggest an interest in the field of Law.";
+                        detailsText = "An integrated B.A. L.L.B. degree would be a perfect choice. This path is for those who are skilled at debating and have a strong sense of justice, leading to a career as a lawyer, judge, or legal advisor.";
+                        break;
+                    default:
+                        resultText = "We couldn't determine a clear preference. Try to retake the quiz to get a better recommendation.";
+                        detailsText = "Please try again to get a better recommendation.";
+                }
+
+                class12ResultsContent.innerHTML = `
+                    <p class="text-lg mb-4 font-bold text-primary">${resultText}</p>
+                    <p class="text-lg">${detailsText}</p>
+                `;
+            }
+
+            function renderDegrees() {
+                degreesList.innerHTML = '';
+                degreesData.forEach(degree => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300';
+                    card.innerHTML = `
+                        <h3 class="text-xl font-bold mb-2 text-accent">${degree.name}</h3>
+                        <p class="text-sm text-gray-600 mb-2"><strong>Stream:</strong> ${degree.stream}</p>
+                        <p class="text-gray-600 text-sm mb-4">${degree.description}</p>
+                        <p class="text-sm text-gray-600 mb-2 font-medium">Popular Specializations:</p>
+                        <ul class="list-disc list-inside text-sm text-gray-700">
+                            ${degree.specializations.map(spec => `<li>${spec}</li>`).join('')}
+                        </ul>
+                        <p class="text-sm text-gray-600 mt-4 mb-2 font-medium">Career Paths:</p>
+                        <ul class="list-disc list-inside text-sm text-gray-700">
+                            ${degree.careers.map(career => `<li>${career}</li>`).join('')}
+                        </ul>
+                    `;
+                    degreesList.appendChild(card);
+                });
+            }
+
+            function renderColleges() {
+                collegeList.innerHTML = '';
+                collegesData.forEach(college => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300';
+                    card.innerHTML = `
+                        <h3 class="text-xl font-bold mb-2 text-accent">${college.name}</h3>
+                        <p class="text-sm text-gray-600 mb-2">Location: ${college.location}</p>
+                        <p class="text-sm text-gray-600 mb-2">Cut-off: ${college.cutoff}</p>
+                        <p class="text-sm text-gray-600 mb-2 font-medium">Available Courses:</p>
+                        <ul class="list-disc list-inside text-sm text-gray-700">
+                            ${college.courses.map(course => `<li>${course}</li>`).join('')}
+                        </ul>
+                        <p class="text-sm text-gray-600 mt-2 font-medium">Facilities: ${college.facilities.join(', ')}</p>
+                    `;
+                    collegeList.appendChild(card);
+                });
+            }
+
+            function renderMentors() {
+                mentorList.innerHTML = '';
+                mentorsData.forEach(mentor => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300';
+                    card.innerHTML = `
+                        <h3 class="text-xl font-bold mb-2 text-accent">${mentor.name}</h3>
+                        <p class="text-sm text-gray-600 mb-1 font-semibold">${mentor.field}</p>
+                        <p class="text-gray-600 text-sm mb-2">${mentor.bio}</p>
+                        <a href="mailto:${mentor.contact}" class="text-accent hover:underline text-sm font-medium">Contact Mentor</a>
+                    `;
+                    mentorList.appendChild(card);
+                });
+            }
+
+            function renderExams() {
+                examsList.innerHTML = '';
+                examsData.forEach(exam => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-shadow duration-300';
+                    card.innerHTML = `
+                        <h3 class="text-xl font-bold mb-2 text-secondary">${exam.name}</h3>
+                        <p class="text-sm text-gray-600 mb-1 font-semibold">${exam.field}</p>
+                        <p class="text-sm text-gray-600"><strong>Registration:</strong> ${exam.registration}</p>
+                        <p class="text-sm text-gray-600"><strong>Exam Date:</strong> ${exam.date}</p>
+                        <a href="${exam.link}" target="_blank" class="mt-2 inline-block text-accent hover:underline text-sm font-medium">Official Website</a>
+                    `;
+                    examsList.appendChild(card);
+                });
+            }
+
+            function appendMessage(sender, text) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('chat-message', `chat-${sender}`);
+                messageElement.textContent = text;
+                chatWindow.appendChild(messageElement);
+                chatWindow.scrollTop = chatWindow.scrollHeight; // Auto-scroll
+            }
+
+            function handleChatInput(event) {
+                if (event.key === 'Enter' || event.type === 'click') {
+                    const userMessage = chatInput.value.trim();
+                    if (userMessage === '') return;
+
+                    appendMessage('user', userMessage);
+                    chatInput.value = '';
+
+                    setTimeout(() => {
+                        const botResponse = generateBotResponse(userMessage);
+                        appendMessage('bot', botResponse);
+                    }, 500);
+                }
+            }
+
+            function generateBotResponse(message) {
+                const lowerCaseMessage = message.toLowerCase();
+                if (lowerCaseMessage.includes('hello') || lowerCaseMessage.includes('hi')) {
+                    return "Hello there! How can I help you with your career or college questions today?";
+                }
+                if (lowerCaseMessage.includes('science')) {
+                    return "The Science stream offers courses like B.Sc in Physics, Chemistry, Biology, and Computer Science. It can lead to exciting careers in engineering, medicine, and research.";
+                }
+                if (lowerCaseMessage.includes('arts')) {
+                    return "The Arts stream is great for creative and communicative students. You can study subjects like History, English, or Sociology and pursue careers in journalism, law, or civil services.";
+                }
+                if (lowerCaseMessage.includes('commerce')) {
+                    return "Commerce is a fantastic choice for those who love numbers and business. Degrees like B.Com. or BBA can open doors to careers in finance, accounting, banking, marketing, and management.";
+                }
+                if (lowerCaseMessage.includes('college') || lowerCaseMessage.includes('colleges')) {
+                    return "To find nearby colleges, please navigate to the 'Colleges' section. I can give you general information about them based on your location if you provide it!";
+                }
+                if (lowerCaseMessage.includes('exams') || lowerCaseMessage.includes('neet') || lowerCaseMessage.includes('jee')) {
+                    return "You can find information about major exam dates and registration in the 'Exams' section. Common exams include JEE, NEET, and CAT.";
+                }
+                return "I'm sorry, I'm not sure how to answer that yet. Please try asking about a specific subject stream like 'Science' or 'Commerce'.";
+            }
+
+            // Event Listeners
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const sectionId = button.id.replace('nav-', '') + '-section';
+                    showSection(sectionId);
+                    if (sectionId === 'quiz-section') {
+                        currentQuizQuestion = 0;
+                        quizScore = { arts: 0, science: 0, commerce: 0 };
+                        renderQuiz();
+                    } else if (sectionId === 'colleges-section') {
+                        renderColleges();
+                    } else if (sectionId === 'mentors-section') {
+                        renderMentors();
+                    } else if (sectionId === 'exams-section') {
+                        renderExams();
+                    }
+                });
+            });
+
+            startJourneyButton.addEventListener('click', () => {
+                showSection('qualification-section');
+            });
+            
+            class10Btn.addEventListener('click', () => {
+                currentQuizQuestion = 0;
+                quizScore = { arts: 0, science: 0, commerce: 0 };
+                renderQuiz();
+                showSection('quiz-section');
+            });
+
+            class12Btn.addEventListener('click', () => {
+                renderDegrees();
+                renderColleges();
+                renderMentors();
+                renderExams();
+                showSection('class-12-options-section');
+            });
+
+            // Handle nav buttons in the new Class 12 section
+            document.querySelectorAll('#class-12-options-section .nav-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.dataset.target;
+                    showSection(targetId);
+                    if (targetId === 'degrees-section') {
+                        renderDegrees();
+                    } else if (targetId === 'class12-quiz-section') {
+                        currentClass12QuizQuestion = 0;
+                        class12QuizScore = { engineering: 0, medical: 0, commerce: 0, arts: 0, law: 0 };
+                        renderClass12Quiz();
+                    } else if (targetId === 'colleges-section') {
+                        renderColleges();
+                    } else if (targetId === 'mentors-section') {
+                        renderMentors();
+                    } else if (targetId === 'exams-section') {
+                        renderExams();
+                    }
+                });
+            });
+
+            retakeQuizButton.addEventListener('click', () => {
+                currentQuizQuestion = 0;
+                quizScore = { arts: 0, science: 0, commerce: 0 };
+                renderQuiz();
+                showSection('quiz-section');
+            });
+            
+            retakeClass12QuizButton.addEventListener('click', () => {
+                currentClass12QuizQuestion = 0;
+                class12QuizScore = { engineering: 0, medical: 0, commerce: 0, arts: 0, law: 0 };
+                renderClass12Quiz();
+                showSection('class12-quiz-section');
+            });
+            
+            // New chatbot listeners
+            chatbotIcon.addEventListener('click', () => {
+                chatbotWindow.classList.toggle('active');
+                if (chatbotWindow.classList.contains('active')) {
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                }
+            });
+
+            chatbotCloseBtn.addEventListener('click', () => {
+                chatbotWindow.classList.remove('active');
+            });
+
+            chatSendButton.addEventListener('click', handleChatInput);
+            chatInput.addEventListener('keydown', handleChatInput);
+
+        });
+    </script>
+</body>
+</html>
